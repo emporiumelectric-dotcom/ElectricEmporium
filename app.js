@@ -35,14 +35,14 @@
   $('#close-search').onclick=()=>searchDialog.close();
   function runSearch(){const q=$('#global-search').value.trim().toLowerCase();if(q&&!window.EE_DATA.allLoaded){$('#search-results').innerHTML='<p class="search-hint">Searching the catalogue…</p>';loadAll().then(runSearch,()=>{$('#search-results').innerHTML=`<p class="search-hint">Search is unavailable right now. <a href="${wa('Hello Electric Emporium, I am looking for '+q+'.')}" target="_blank" rel="noopener">Ask us on WhatsApp</a>.</p>`;});return;}const found=q?products.filter(p=>`${p.name} ${p.brand} ${categories.find(c=>c.id===p.category)?.name}`.toLowerCase().includes(q)).slice(0,8):[];$('#search-results').innerHTML=!q?'<p class="search-hint">Search by product, category or brand.</p>':found.length?found.map(p=>`<a class="search-item" href="${productUrl(p.id)}">${p.image?`<img src="${esc(p.image)}" alt="">`:''}<div><strong>${esc(p.name)}</strong><p>${esc(p.brand)} &middot; ${p.price==null?'Price on enquiry':money(p.price)}</p></div>${icon('ArrowUpRight')}</a>`).join('')+`<a class="text-link search-hint" href="products.html?q=${encodeURIComponent(q)}">See all results ${icon('ArrowRight')}</a>`:'<p class="search-hint">No matching products. Try a category or brand name.</p>';}
   $('#global-search').addEventListener('input',runSearch);
-  if(page==='home'){setupShowroom();setupBrands();}
+  if(page==='home'){if($('.journey'))setupShowroom();setupBrands();}
   if(page==='about')setupStory();
   if(window.EE_CATALOGUE_READY)await window.EE_CATALOGUE_READY;
   if(window.EE_DATA.catalogueState==='unavailable'&&(page==='catalogue'||page==='product')){
     const notice=document.createElement('div');notice.className='catalogue-notice';notice.setAttribute('role','status');notice.innerHTML=`<span>Product availability is temporarily unavailable.</span><button class="text-button">Try again</button><a href="${wa('Hello Electric Emporium, please help me with current product prices and availability.')}" target="_blank" rel="noopener">Enquire on WhatsApp</a>`;$('#main').prepend(notice);$('button',notice).onclick=()=>location.reload();
   }
   if(page==='home'){
-    $('#category-grid').innerHTML=categories.map(c=>`<a class="category-card" href="${categoryUrl(c.id)}"><div class="category-image ${c.thumbnail?'complete-display':''}"><img src="${c.thumbnail||c.photo}" alt="${esc(c.name)} display" loading="lazy"></div><div class="category-card-heading"><h3>${esc(c.name)}</h3>${icon('ArrowUpRight')}</div><p>${esc(c.summary)}</p></a>`).join('');
+    if($('#category-grid'))$('#category-grid').innerHTML=categories.map(c=>`<a class="category-card" href="${categoryUrl(c.id)}"><div class="category-image ${c.thumbnail?'complete-display':''}"><img src="${c.thumbnail||c.photo}" alt="${esc(c.name)} display" loading="lazy"></div><div class="category-card-heading"><h3>${esc(c.name)}</h3>${icon('ArrowUpRight')}</div><p>${esc(c.summary)}</p></a>`).join('');
     $('#featured-grid').innerHTML=['4','157','140','crysta'].map(id=>products.find(p=>p.id===id)).filter(Boolean).map(card).join('');
   }
   if(page==='catalogue')setupCatalogue();
