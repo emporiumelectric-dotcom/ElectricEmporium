@@ -46,7 +46,7 @@
 #ref .b1{background:var(--paper);color:var(--ink);border:1px solid var(--glassline)}
 #ref .b2{background:var(--btn);color:var(--btnfg);box-shadow:0 10px 24px rgba(16,24,32,.22)}
 #ref .b2 svg{width:18px;height:18px;color:#25d366}
-#ref .b1:active,#ref .b2:active{transform:scale(.97)}
+#ref .b1:active,#ref .b2:active,.t3p:active{transform:scale(.97)}
 @media (prefers-reduced-motion:reduce){#sky .tw{animation:none}}
 #sky .sd{background:#f4eadf} #sky .sn{background:#14121b}
 .landing :focus-visible{outline:3px solid var(--amber);outline-offset:3px}
@@ -77,26 +77,20 @@
 @keyframes rip{0%{transform:scale(.4);opacity:.6}100%{transform:scale(1.15);opacity:0}}
 @keyframes mk{0%,100%{stroke-opacity:.28}12%{stroke-opacity:.9;fill:rgba(217,138,28,.14)}28%{stroke-opacity:.28}}
 @keyframes drawIn{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
-#ref.t3-rail #t3 .la .grow,#ref.t3-railrow #t3 .la .grow{animation:drawIn .9s cubic-bezier(.23,1,.32,1) .4s both}
-#ref.t3-rail #t3 .la .rip,#ref.t3-railrow #t3 .la .rip{animation:rip 1.4s ease-out .7s 2 both} #ref.t3-rail #t3 .la .r2,#ref.t3-railrow #t3 .la .r2{animation-delay:1.1s}
-#ref.t3-rail #t3 .la .mk .disc,#ref.t3-railrow #t3 .la .mk .disc{animation:mk 1.2s ease-in-out both;animation-delay:calc(1s + var(--k) * .12s)}
+#ref.t3-rail #t3 .la .grow{animation:drawIn .9s cubic-bezier(.23,1,.32,1) .4s both}
+#ref.t3-rail #t3 .la .rip{animation:rip 1.4s ease-out .7s 2 both} #ref.t3-rail #t3 .la .r2{animation-delay:1.1s}
+#ref.t3-rail #t3 .la .mk .disc{animation:mk 1.2s ease-in-out both;animation-delay:calc(1s + var(--k) * .12s)}
 @media (prefers-reduced-motion:reduce){.cs .la *{animation:none!important}.cs .la .grow{stroke-dashoffset:0}}
-#ref.t3-railrow .t3{display:grid;grid-template-columns:repeat(3,auto);gap:36px;position:fixed;left:max(40px,4.2vw);bottom:max(36px,6vh);margin:0}
-#ref.t3-railrow .t3i{position:relative;display:flex;flex-direction:column;gap:7px}
-#ref.t3-railrow .t3i .art{width:52px;height:52px;padding:10px;box-sizing:border-box;border-radius:50%;background:var(--paper);border:1px solid var(--glassline);box-shadow:0 8px 18px -8px rgba(70,40,20,.35)}
-:root:not([data-mode="night"]) #ref.t3-railrow .t3 .num.rd{color:#b00c17} :root:not([data-mode="night"]) #ref.t3-railrow .t3 .num.am{color:#94500a}
-#ref.t3-railrow .t3 .num{font-size:34px} #ref.t3-railrow .t3 .tx b{font-size:15px} #ref.t3-railrow .t3 .tx span{font-size:13px}
-#ref.t3-railrow .t3i:not(:last-of-type)::after{content:"";position:absolute;top:25px;left:64px;right:-30px;height:2px;border-radius:2px;background:linear-gradient(90deg,var(--amber),var(--red));opacity:.5}
 #ref.t3-rail .t3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:8px}
 #ref.t3-rail .t3i{position:relative;display:flex;flex-direction:column;gap:7px}
 #ref.t3-rail .t3i .art{width:48px;height:48px;padding:9px;box-sizing:border-box;border-radius:50%;background:var(--glass);border:1px solid var(--glassline);box-shadow:0 8px 18px -8px rgba(70,40,20,.35);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
-#ref.t3-rail .t3i:not(:last-child)::after{content:"";position:absolute;top:23px;left:60px;right:-4px;height:2px;border-radius:2px;background:linear-gradient(90deg,var(--amber),var(--red));opacity:.5}
+#ref.t3-rail .t3i:not(:last-of-type)::after{content:"";position:absolute;top:23px;left:60px;right:-4px;height:2px;border-radius:2px;background:linear-gradient(90deg,var(--amber),var(--red));opacity:.5}
 @media (max-width:760px){
   #ref.t3-rail .t3{position:fixed;left:10px;top:var(--t3top);height:var(--t3h);width:126px;grid-template-columns:1fr;grid-template-rows:repeat(3,1fr);gap:0;margin:0}
   #ref.t3-rail .t3i{display:grid;grid-template-columns:38px 1fr;grid-template-rows:auto auto;column-gap:9px;row-gap:3px;align-content:start;padding-top:4px}
   #ref.t3-rail .t3i .art{grid-row:1/3;width:38px;height:38px;padding:7px}
   #ref.t3-rail .t3 .num{font-size:22px;align-self:end} #ref.t3-rail .t3i .tx{grid-column:2}
-  #ref.t3-rail .t3i:not(:last-child)::after{top:52px;bottom:8px;left:18px;right:auto;width:2px;height:auto;background:linear-gradient(180deg,var(--amber),var(--red))}
+  #ref.t3-rail .t3i:not(:last-of-type)::after{top:52px;bottom:8px;left:18px;right:auto;width:2px;height:auto;background:linear-gradient(180deg,var(--amber),var(--red))}
   .t3 .tx b{font-size:12px!important}.t3 .tx span{font-size:11px!important}
   #ref .rt{left:18px;right:18px;top:max(26px,3.2vh);transform:none;width:auto;gap:12px}
   #ref h1{font-size:clamp(36px,10vw,44px)}
@@ -105,6 +99,26 @@
   #ref .b1,#ref .b2{padding:12px 16px;font-size:13px}
   #sky.ref .moon{top:30%;right:5%}
 }
+/* PC: the three facts take turns in one strip under the headline */
+#ref.t3-chip .t3{display:block;position:relative;height:78px;max-width:440px;margin-top:6px;border-radius:18px;overflow:hidden;background:var(--glass);border:1px solid var(--glassline);box-shadow:0 14px 34px -16px rgba(70,40,20,.28);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+#ref.t3-chip .t3i{position:absolute;inset:0;display:flex;align-items:center;gap:16px;padding:0 24px 0 20px;opacity:0;animation:t3cyc 7.5s cubic-bezier(.3,.7,.2,1) infinite}
+#ref.t3-chip .t3i:nth-child(2){animation-delay:2.5s} #ref.t3-chip .t3i:nth-child(3){animation-delay:5s}
+#ref.t3-chip .t3i .art{width:46px;height:46px;flex:0 0 auto} #ref.t3-chip .t3i .num{font-size:38px}
+#ref.t3-chip .tx b{font-size:16px} #ref.t3-chip .tx span{font-size:13px;margin-top:3px}
+@keyframes t3cyc{0%{opacity:0;transform:translateY(30px)}5%,33.3%{opacity:1;transform:none}38%,100%{opacity:0;transform:translateY(-30px)}}
+@keyframes t3fade{0%{opacity:0}5%,33.3%{opacity:1}38%,100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){#ref.t3-chip .t3i{animation-name:t3fade}#ref .b1,#ref .b2,.t3p{transition:none}}
+#ref.t3-chip .t3{background:var(--paper);backdrop-filter:none;-webkit-backdrop-filter:none;padding-right:66px}
+.t3p{display:none}
+#ref.t3-chip .t3p{display:grid;place-items:center;position:absolute;right:12px;top:50%;width:44px;height:44px;margin-top:-22px;border-radius:50%;border:1px solid var(--glassline);background:var(--paper);color:var(--ink);cursor:pointer;z-index:3;padding:0;transition:transform 130ms cubic-bezier(.23,1,.32,1)}
+.t3p svg{width:12px;height:12px} .t3p .pl{display:none} #t3.paused .t3p .pa{display:none} #t3.paused .t3p .pl{display:block}
+#t3:hover .t3i,#t3:focus-within .t3i,#t3.paused .t3i,#t3:hover .la *,#t3:focus-within .la *,#t3.paused .la *{animation-play-state:paused!important}
+#ref.t3-chip #t3 .la .grow{animation:drawIn1 7.5s cubic-bezier(.23,1,.32,1) infinite}
+#ref.t3-chip #t3 .la .rip{animation:rip1 7.5s ease-out 2.5s infinite} #ref.t3-chip #t3 .la .r2{animation-delay:2.9s}
+#ref.t3-chip #t3 .la .mk .disc{animation:mk1 7.5s ease-in-out infinite;animation-delay:calc(5.2s + var(--k) * .12s)}
+@keyframes drawIn1{0%{stroke-dashoffset:1}14%,100%{stroke-dashoffset:0}}
+@keyframes rip1{0%{transform:scale(.4);opacity:.6}20%,100%{transform:scale(1.15);opacity:0}}
+@keyframes mk1{0%,100%{stroke-opacity:.28}4%{stroke-opacity:.9;fill:rgba(217,138,28,.14)}10%{stroke-opacity:.28}}
 #load{position:fixed;inset:0;display:grid;place-items:center;color:var(--mut);font-size:13px;z-index:4}
 </style>
 </head>
@@ -418,10 +432,13 @@ const ART = {
   pin: () => '<svg class="la" aria-hidden="true" viewBox="0 0 64 64"><ellipse class="rip r2" cx="32" cy="50" rx="27" ry="8"/><ellipse class="rip r1" cx="32" cy="50" rx="15" ry="4.5"/><path class="pf" d="M32 10a12 12 0 0 1 12 12c0 9.5-12 23-12 23S20 31.5 20 22a12 12 0 0 1 12-12z"/><circle class="ph0" cx="32" cy="22" r="4.4"/></svg>',
   wall: () => { const M = ['<rect x="-3.6" y="-3.6" width="7.2" height="7.2" rx="1.4"/>', '<path d="M0-4.2 4 3H-4z"/>', '<circle r="3.6"/><circle r="1.2"/>', '<path d="M1.2-4.6-2.8 1H.6l-1.4 3.8 4-5.6H0z"/>', '<path d="M-4 0a4 4 0 0 1 8 0M-4 0a4 4 0 0 0 8 0"/>', '<path d="M-3.8-3.8h7.6M-3.8 0h7.6M-3.8 3.8h5"/>']; let o = ''; M.forEach((m, k) => { const x = 10 + (k % 3) * 19, y = 20 + Math.floor(k / 3) * 21; o += `<g class="mk${k === 1 ? ' hot' : ''}" style="--k:${k}" transform="translate(${x} ${y})"><circle class="disc" r="9"/><g class="mg">${m}</g></g>`; }); return `<svg class="la" aria-hidden="true" viewBox="0 0 64 64">${o}<text class="more" x="32" y="62" text-anchor="middle">+ many more</text></svg>`; }};
 refEl.classList.add('cs');
-document.getElementById('t3').innerHTML = FACTS.map(c => `<div class="t3i" data-k="${c.art}"><div class="art">${ART[c.art]()}</div><div class="num ${c.cl || ''}">${c.big}</div><div class="tx"><b>${c.t}</b><span>${c.s}</span></div></div>`).join('');
+document.getElementById('t3').innerHTML = FACTS.map(c => `<div class="t3i" data-k="${c.art}"><div class="art">${ART[c.art]()}</div><div class="num ${c.cl || ''}">${c.big}</div><div class="tx"><b>${c.t}</b><span>${c.s}</span></div></div>`).join('')
+  + '<button type="button" class="t3p" aria-label="Pause the rotating facts" aria-pressed="false"><svg class="pa" viewBox="0 0 12 12" aria-hidden="true"><rect x="1.5" y="1" width="3" height="10" rx="1" fill="currentColor"/><rect x="7.5" y="1" width="3" height="10" rx="1" fill="currentColor"/></svg><svg class="pl" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 1.5v9l7.5-4.5z" fill="currentColor"/></svg></button>';
+{ const t3 = document.getElementById('t3'), pb = t3.querySelector('.t3p');   // the strip pauses on hover, focus, or this button
+  pb.addEventListener('click', () => { const on = t3.classList.toggle('paused'); pb.setAttribute('aria-pressed', String(on)); pb.setAttribute('aria-label', on ? 'Play the rotating facts' : 'Pause the rotating facts'); }); }
 document.getElementById('goDept2').addEventListener('click', () => scrollTo({top: landEnd(), behavior: 'smooth'}));
-// PC: headline top-left, facts in a row bottom-left, buttons bottom-right. Phone: buttons under the headline, facts in a rail down the left
-function cardMode(){ const ph = innerWidth <= 760; refEl.classList.toggle('t3-rail', ph); refEl.classList.toggle('t3-railrow', !ph); refEl.classList.toggle('split', !ph); }
+// PC: headline and the rotating facts top-left, buttons bottom-right. Phone: buttons under the headline, facts in a rail down the left
+function cardMode(){ const ph = innerWidth <= 760; refEl.classList.toggle('t3-rail', ph); refEl.classList.toggle('t3-chip', !ph); refEl.classList.toggle('split', !ph); }
 function placeFacts(){   // the phone rail runs from under the buttons to the bottom edge
   if (innerWidth > 760) return;
   const t = refEl.querySelector('.cta').getBoundingClientRect().bottom + 22;
@@ -441,7 +458,12 @@ function fit(){
   LP = layoutParams(w, h);
 }
 // where the shop sits on screen (fraction of the screen), and how much smaller it is drawn
-const PSIDE = 132;   // phone: width kept free on the left for the facts rail
+const PSIDE = 132;
+function textRight(){   // right edge of the headline, the line under it and the facts strip
+  let r = 0; refEl.querySelectorAll('.rt h1, .rt .sub').forEach(el => { const g = document.createRange(); g.selectNodeContents(el); const b = g.getBoundingClientRect(); if (b.width) r = Math.max(r, b.right); });
+  const t = refEl.querySelector('#t3'); if (t && t.offsetWidth) r = Math.max(r, t.getBoundingClientRect().right);
+  return r;
+}   // phone: width kept free on the left for the facts rail
 function layoutParams(w, h){
   const Dt = Math.max(720, 340 / (w / h)) * 1.08;
   if (w <= 760) {   // phone: the whole shop (solar panels to steps) fits between the buttons and the bottom edge, right of the rail
@@ -450,9 +472,18 @@ function layoutParams(w, h){
     const ym = (Yt + Yb) / 2, oy = (h / 2 - (ym + 20) * h / (2 * Dt * sc) - (bt + bb) / 2) / h;
     return {ox: -PSIDE / (2 * w), oy, sc};
   }
-  // PC: shop centred, as big as fits; nudged right only if the headline would touch it
-  const f = Math.max(0, Math.min(1, (1280 - w) / 380)), sc = .88 + .12 * f, half = 330 * h / (2 * Dt * sc), tR = Math.max(40, w * .042) + Math.min(520, w * .34) + 28;
-  return {ox: -Math.max(0, tR - (w / 2 - half)) / w, oy: 0, sc};
+  // PC: shop centred and as big as fits, kept clear of the words (top-left) and the buttons (bottom-right).
+  // Beside the words are the upper floors (about 0.65 of the half-width), or the wide name board if the words reach down to it;
+  // beside the buttons are the standees (the full half-width). Bad measurements fall back to the CSS sizes.
+  const f = Math.max(0, Math.min(1, (1280 - w) / 380)); let sc = .88 + .12 * f;
+  const cr = refEl.querySelector('.cta').getBoundingClientRect(), cL = (cr.width && cr.left > w / 2 ? cr.left : w - Math.max(40, w * .042) - 270) - 16;
+  const rb = refEl.querySelector('.rt').getBoundingClientRect(); let tx = textRight(); if (!(tx > 0)) tx = Math.max(40, w * .042) + Math.min(440, w * .34);
+  const tR = tx + 20, tB = rb.height ? rb.bottom : h * .4;
+  const size = s => { const u = h / (2 * Dt * s); return {half: 330 * u, k: tB > h / 2 - 58 * u - 10 ? 1 : .65}; };   // 58 units: name board top above the view centre
+  let {half, k} = size(sc); const room = cL - tR;
+  if (room > 0 && (1 + k) * half > room) { sc = Math.min(sc * (1 + k) * half / room, 1.35); ({half, k} = size(sc)); }   // narrow PC window: draw the shop a little smaller
+  const c = Math.min(Math.max(w / 2, tR + k * half), Math.max(w / 2 - half * .6, cL - half));
+  return {ox: -(c - w / 2) / w, oy: 0, sc};
 }
 let rawYaw = 0, glide = 0, lastMv = 0;
 const LIM = .55, band = v => { const o = Math.abs(v) - LIM; return o <= 0 ? v : Math.sign(v) * (LIM + o * .3 / (1 + o * 2)); };   // past the edge it gives, then resists
@@ -549,7 +580,10 @@ function setMode(v){ if (!GL_OK) v = 'day'; S.mode = v; document.documentElement
 addEventListener('resize', fit);
 fit(); setMode(india()); requestAnimationFrame(tick);
 setInterval(() => { if (autoMode && india() !== S.mode) setMode(india()); }, 60000);
-if (document.fonts) document.fonts.ready.then(fit);   // the phone layout measures the buttons, so measure again once the fonts are in
+if (document.fonts) document.fonts.ready.then(fit);   // the layout measures the words and buttons, so measure again once the fonts are in
+addEventListener('load', fit);
+if (window.ResizeObserver) { let q = 0; const ro = new ResizeObserver(() => { if (!q) q = requestAnimationFrame(() => { q = 0; LP = layoutParams(stage.clientWidth, stage.clientHeight); }); });   // words or buttons change size (late fonts): place the shop again
+  ro.observe(refEl.querySelector('.rt')); ro.observe(refEl.querySelector('.cta')); }
 window.__set = (k, v) => { if (k === 'mode') { autoMode = v === 'auto'; setMode(autoMode ? india() : v); } };   // test hook: __set('mode', 'night')
 window.__dbg = () => ({camera, group});
 
