@@ -554,6 +554,7 @@ window.__set = (k, v) => { if (k === 'mode') { autoMode = v === 'auto'; setMode(
 window.__dbg = () => ({camera, group});
 
 } catch (e) { const h = document.getElementById('header'); h.classList.remove('over3d'); h.inert = false; console.error(e); }
+document.addEventListener('click', e => { const a = e.target.closest('a[href^="index.html"]'); if (a) { e.preventDefault(); location.href = a.getAttribute('href').replace(/^index\.html/, 'new.html'); } }, true);
 })();
 </script>
 </body></html>
