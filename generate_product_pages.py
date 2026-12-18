@@ -51,6 +51,31 @@ CATEGORY_ALIASES = {
 }
 
 
+def load_subcategories():
+    """Category id -> subcategory list, read from data.js so the site and these pages agree."""
+    with open("data.js", encoding="utf-8") as f:
+        text = f.read()
+    data = json.loads(text[text.index("{"):text.rindex("}") + 1])
+    return {c["id"]: c.get("subcategories") or [] for c in data["categories"]}
+
+
+SUBCATEGORIES = load_subcategories()
+
+
+def subcategory_of(category_id, raw, name):
+    """Same rule as catalogue.js: the row's own Subcategory, else the name's keywords."""
+    subs = SUBCATEGORIES.get(category_id) or []
+    key = " ".join(str(raw or "").lower().split())
+    for s in subs:
+        if key and key in (s["id"], s["name"].lower(), s["name"].lower().rstrip("s")):
+            return s
+    text = str(name or "").lower()
+    for s in reversed(subs):
+        if any(k in text for k in s.get("keywords", [])):
+            return s
+    return None
+
+
 def headers():
     key = os.environ["SUPABASE_ANON_KEY"]
     return {"apikey": key, "Authorization": f"Bearer {key}"}
@@ -119,6 +144,7 @@ def build(template, product, image_url):
     price = parse_price(product.get("Price"))
     in_stock = product.get("in_stock") is True
     category_id, category_name = CATEGORY_ALIASES.get(str(product.get("Category") or "").strip().lower(), ("appliances", "Appliances"))
+    sub = subcategory_of(category_id, product.get("Subcategory"), name)
     url = f"{BASE_URL}/{OUTPUT_DIR}/{pid}.html"
     image = http_url(image_url) or http_url(product.get("Photo_url"))
     full_name = f"{brand} {name}" if brand and not name.lower().startswith(brand.lower()) else name
@@ -151,7 +177,8 @@ def build(template, product, image_url):
             {"@type": "ListItem", "position": 1, "name": "Home", "item": f"{BASE_URL}/"},
             {"@type": "ListItem", "position": 2, "name": "Products", "item": f"{BASE_URL}/products.html"},
             {"@type": "ListItem", "position": 3, "name": category_name, "item": f"{BASE_URL}/products.html?category={category_id}"},
-            {"@type": "ListItem", "position": 4, "name": name},
+        ] + ([{"@type": "ListItem", "position": 4, "name": sub["name"], "item": f"{BASE_URL}/products.html?category={category_id}&type={sub['id']}"}] if sub else []) + [
+            {"@type": "ListItem", "position": 5 if sub else 4, "name": name},
         ],
     }
 
@@ -171,7 +198,7 @@ def build(template, product, image_url):
 
     enquiry = WHATSAPP + requests.utils.quote(f"Hello Electric Emporium, I am interested in {brand} {name}. Please share the current price and availability.", safe="")
     paragraphs = "".join(f"<p>{esc(line)}</p>" for line in str(product.get("Spec") or "").splitlines()[:12] if line.strip())
-    main = f"""<main id="main" class="section product-main" data-prerendered><nav class="breadcrumbs" aria-label="Breadcrumb"><a href="index.html">Home</a><span>/</span><a href="products.html">Products</a><span>/</span><a href="products.html?category={category_id}">{esc(category_name)}</a></nav><article class="product-detail"><div class="detail-photo">{f'<img src="{esc(image)}" alt="{esc(full_name)}">' if image else '<span class="missing-image">Product image coming soon</span>'}</div><div class="detail-info"><p class="eyebrow">{esc(brand.upper())}</p><h1>{esc(name)}</h1><p class="detail-price">{f'₹{price:,.0f}' if price else 'Price on enquiry'}</p><p class="availability">{'In stock. Contact us to confirm your preferred model and delivery.' if in_stock else 'Currently out of stock. Ask about the next availability.'}</p><a class="button primary" href="{esc(enquiry)}" target="_blank" rel="noopener">Enquire on WhatsApp</a><a class="button secondary" href="tel:+919425831035">Call the store</a></div></article>{f'<div class="product-details"><section><h2>Description</h2>{paragraphs}</section></div>' if paragraphs else ''}</main>"""
+    main = f"""<main id="main" class="section product-main" data-prerendered><nav class="breadcrumbs" aria-label="Breadcrumb"><a href="index.html">Home</a><span>/</span><a href="products.html">Products</a><span>/</span><a href="products.html?category={category_id}">{esc(category_name)}</a>{f'<span>/</span><a href="products.html?category={category_id}&amp;type={sub["id"]}">{esc(sub["name"])}</a>' if sub else ''}</nav><article class="product-detail"><div class="detail-photo">{f'<img src="{esc(image)}" alt="{esc(full_name)}">' if image else '<span class="missing-image">Product image coming soon</span>'}</div><div class="detail-info"><p class="eyebrow">{esc(brand.upper())}</p><h1>{esc(name)}</h1><p class="detail-price">{f'₹{price:,.0f}' if price else 'Price on enquiry'}</p><p class="availability">{'In stock. Contact us to confirm your preferred model and delivery.' if in_stock else 'Currently out of stock. Ask about the next availability.'}</p><a class="button primary" href="{esc(enquiry)}" target="_blank" rel="noopener">Enquire on WhatsApp</a><a class="button secondary" href="tel:+919425831035">Call the store</a></div></article>{f'<div class="product-details"><section><h2>Description</h2>{paragraphs}</section></div>' if paragraphs else ''}</main>"""
 
     page = template
     page = page.replace('<meta charset="utf-8">', '<meta charset="utf-8"><base href="/">', 1)

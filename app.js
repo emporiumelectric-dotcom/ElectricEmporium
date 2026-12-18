@@ -6,7 +6,7 @@
   const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const icon=n=>icons[n]||icons.ArrowRight;
   const money=n=>new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR',maximumFractionDigits:0}).format(n);
-  const categoryUrl=id=>`products.html?category=${encodeURIComponent(id)}`;
+  const categoryUrl=(id,sub)=>`products.html?category=${encodeURIComponent(id)}${sub?`&type=${encodeURIComponent(sub)}`:''}`;
   // Catalogue products have pre-rendered pages; display/reference items use the dynamic page.
   const productUrl=id=>/^\d+$/.test(String(id))?`products/${id}.html`:`product-detail.html?id=${encodeURIComponent(id)}`;
   const setMeta=(selector,attr,value)=>{const n=$(selector);if(n)n.setAttribute(attr,value);};
@@ -83,15 +83,25 @@
     const aliases={'acs':'ac','acs and freezers':'ac','lights':'lighting','lights and leds':'lighting','wires and cables':'wires','water heaters':'geysers'};
     const raw=(params.get('category')||'').toLowerCase().replace(/\+/g,' ');
     const c=categories.find(x=>x.id===(aliases[raw]||raw));
-    let categoryProducts=c?products.filter(p=>p.category===c.id):products;
-    $('#catalogue-title').textContent=c?.name||'All products';
-    $('#catalogue-description').textContent=c?.summary||'Considered choices for every corner of your space.';
+    const inCategory=c?products.filter(p=>p.category===c.id):products;
+    // Subcategory chips (e.g. Fans -> Ceiling, Wall...): only those with products show.
+    const subs=(c?.subcategories||[]).map(s=>({...s,count:inCategory.filter(p=>p.subcategory===s.id).length})).filter(s=>s.count);
+    const sub=subs.find(s=>s.id===(params.get('type')||'').toLowerCase());
+    let categoryProducts=sub?inCategory.filter(p=>p.subcategory===sub.id):inCategory;
+    const heading=sub?.name||c?.name;
+    $('#catalogue-title').textContent=heading||'All products';
+    $('#catalogue-description').textContent=sub?`${sub.name} from our ${c.name.toLowerCase()} range.`:c?.summary||'Considered choices for every corner of your space.';
     $('#breadcrumb-current').textContent=c?.name||'Products';
-    document.title=c?`${c.name} in Balaghat | Electric Emporium`:'Products | Electric Emporium';
-    if(c){const url=`https://electricemporium.in/${categoryUrl(c.id)}`,description=`${c.summary}. Browse ${c.name.toLowerCase()} at Electric Emporium, Balaghat, and enquire on WhatsApp.`;setMeta('link[rel=canonical]','href',url);setMeta('meta[property="og:url"]','content',url);setMeta('meta[name=description]','content',description);setMeta('meta[property="og:description"]','content',description);setMeta('meta[property="og:title"]','content',document.title);}
+    if(sub){const crumb=$('#breadcrumb-current');crumb.outerHTML=`<a href="${categoryUrl(c.id)}">${esc(c.name)}</a><span>/</span><span id="breadcrumb-current">${esc(sub.name)}</span>`;}
+    document.title=c?`${heading} in Balaghat | Electric Emporium`:'Products | Electric Emporium';
+    if(c){const url=`https://electricemporium.in/${categoryUrl(c.id,sub?.id)}`,description=sub?`${sub.name} at Electric Emporium, Balaghat. Browse the range and enquire on WhatsApp.`:`${c.summary}. Browse ${c.name.toLowerCase()} at Electric Emporium, Balaghat, and enquire on WhatsApp.`;setMeta('link[rel=canonical]','href',url);setMeta('meta[property="og:url"]','content',url);setMeta('meta[name=description]','content',description);setMeta('meta[property="og:description"]','content',description);setMeta('meta[property="og:title"]','content',document.title);}
     if(c){$('#view-display').hidden=false;$('#view-display').onclick=()=>display(c);}
     $('#category-tabs').innerHTML=`<a href="products.html" ${!c?'aria-current="page"':''}>All products</a>`+categories.map(x=>`<a href="${categoryUrl(x.id)}" ${x.id===c?.id?'aria-current="page"':''}>${esc(x.name)}</a>`).join('');
     const current=$('[aria-current=page]',$('#category-tabs'));if(current)$('#category-tabs').scrollLeft=Math.max(0,current.offsetLeft-30);
+    $('#subcategory-tabs')?.remove();
+    if(subs.length){const nav=document.createElement('nav');nav.id='subcategory-tabs';nav.className='subcategory-tabs';nav.setAttribute('aria-label',`${c.name} types`);
+      nav.innerHTML=`<a href="${categoryUrl(c.id)}" ${!sub?'aria-current="page"':''}>All ${esc(c.name.toLowerCase())} <span>${inCategory.length}</span></a>`+subs.map(s=>`<a href="${categoryUrl(c.id,s.id)}" ${s.id===sub?.id?'aria-current="page"':''}>${esc(s.name)} <span>${s.count}</span></a>`).join('');
+      $('#category-tabs').after(nav);}
     $('.filters').id='filters-panel';
     const filterToggle=document.createElement('button');filterToggle.className='filter-toggle button secondary';filterToggle.innerHTML=`${icon('SlidersHorizontal')} Search & filters`;filterToggle.setAttribute('aria-controls','filters-panel');filterToggle.setAttribute('aria-expanded','false');$('.catalogue-body').prepend(filterToggle);
     filterToggle.onclick=()=>{const open=document.body.classList.toggle('filters-open');filterToggle.setAttribute('aria-expanded',String(open));};
@@ -99,7 +109,7 @@
     $('#catalogue-search').value=params.get('q')||'';
     function render(){
       const q=$('#catalogue-search').value.trim().toLowerCase(),brands=$$('#brand-filters input:checked').map(e=>e.value);
-      let list=categoryProducts.filter(p=>(!q||`${p.name} ${p.brand} ${categories.find(c=>c.id===p.category)?.name}`.toLowerCase().includes(q))&&(!brands.length||brands.includes(p.brand))&&(!$('#available-only').checked||!p.outOfStock)&&(!$('#priced-only').checked||p.price!=null));
+      let list=categoryProducts.filter(p=>(!q||`${p.name} ${p.brand} ${categories.find(c=>c.id===p.category)?.name} ${subs.find(s=>s.id===p.subcategory)?.name||''}`.toLowerCase().includes(q))&&(!brands.length||brands.includes(p.brand))&&(!$('#available-only').checked||!p.outOfStock)&&(!$('#priced-only').checked||p.price!=null));
       const sort=$('#sort').value;
       if(sort==='name')list.sort((a,b)=>a.name.localeCompare(b.name));
       if(sort.startsWith('price'))list.sort((a,b)=>a.price==null?(b.price==null?0:1):b.price==null?-1:sort==='price-low'?a.price-b.price:b.price-a.price);
@@ -114,8 +124,8 @@
     const id=window.EE_DATA.productId,p=products.find(p=>p.id===id);
     if(!p&&window.EE_DATA.catalogueState==='unavailable'&&$('#main').dataset.prerendered!=null)return;
     if(!p){$('#main').innerHTML=`<div class="not-found"><p class="eyebrow">ELECTRIC EMPORIUM</p><h1>${window.EE_DATA.catalogueState==='unavailable'?'Product temporarily unavailable.':'Product not found.'}</h1><p>Explore the collection or ask our team for help.</p><a class="button primary" href="products.html">Browse all products</a><a class="button secondary" href="${wa('Hello Electric Emporium, please help me with product '+id)}">Enquire on WhatsApp</a></div>`;return;}
-    const c=categories.find(c=>c.id===p.category),prerendered=$('#main').dataset.prerendered!=null;if(!prerendered)document.title=`${p.name} | Electric Emporium`;
-    $('#main').innerHTML=`<nav class="breadcrumbs" aria-label="Breadcrumb"><a href="index.html">Home</a><span>/</span><a href="products.html">Products</a><span>/</span><a href="${categoryUrl(c.id)}">${esc(c.name)}</a></nav><article class="product-detail"><div class="detail-photo">${p.image?`<img class="display-zoom" src="${p.image}" alt="${esc(p.brand+' '+p.name)}">`:'<span class="missing-image">Product image coming soon</span>'}</div><div class="detail-info"><p class="eyebrow">${esc(p.brand.toUpperCase())}</p><h1>${esc(p.name)}</h1><p class="detail-price">${p.price==null?'Price on enquiry':money(p.price)}</p><p class="availability">${p.outOfStock?'Currently listed out of stock. Ask about the next availability.':p.origin==='catalogue'?'From our published catalogue. Confirm current availability.':'Selected display range. Enquire for availability.'}</p><a class="button primary" href="${enquiry(p)}" target="_blank" rel="noopener">Enquire on WhatsApp ${icon('MessageCircle')}</a><a class="button secondary" href="tel:+919425831035">Call the store ${icon('Phone')}</a><p class="detail-note">${p.note?'':'Speak to our team about the right model, finish and specifications for your space.'} ${p.price!=null?'Please confirm the current price before purchase.':''}</p><div class="detail-facts"><div>${icon('MapPin')}<span>Visit us at Gujri Chowk, Balaghat</span></div><div>${icon('Clock')}<span>Open every day, 10 AM to 9 PM</span></div><div>${icon('MessageCircle')}<span>Personal guidance, from selection to enquiry</span></div></div></div></article><h2 class="related-heading">More in ${esc(c.name.toLowerCase())}</h2><div class="product-grid">${products.filter(x=>x.category===p.category&&x.id!==p.id).slice(0,4).map(card).join('')}</div>`;
+    const c=categories.find(c=>c.id===p.category),sub=c?.subcategories?.find(s=>s.id===p.subcategory),prerendered=$('#main').dataset.prerendered!=null;if(!prerendered)document.title=`${p.name} | Electric Emporium`;
+    $('#main').innerHTML=`<nav class="breadcrumbs" aria-label="Breadcrumb"><a href="index.html">Home</a><span>/</span><a href="products.html">Products</a><span>/</span><a href="${categoryUrl(c.id)}">${esc(c.name)}</a>${sub?`<span>/</span><a href="${categoryUrl(c.id,sub.id)}">${esc(sub.name)}</a>`:''}</nav><article class="product-detail"><div class="detail-photo">${p.image?`<img class="display-zoom" src="${p.image}" alt="${esc(p.brand+' '+p.name)}">`:'<span class="missing-image">Product image coming soon</span>'}</div><div class="detail-info"><p class="eyebrow">${esc(p.brand.toUpperCase())}</p><h1>${esc(p.name)}</h1><p class="detail-price">${p.price==null?'Price on enquiry':money(p.price)}</p><p class="availability">${p.outOfStock?'Currently listed out of stock. Ask about the next availability.':p.origin==='catalogue'?'From our published catalogue. Confirm current availability.':'Selected display range. Enquire for availability.'}</p><a class="button primary" href="${enquiry(p)}" target="_blank" rel="noopener">Enquire on WhatsApp ${icon('MessageCircle')}</a><a class="button secondary" href="tel:+919425831035">Call the store ${icon('Phone')}</a><p class="detail-note">${p.note?'':'Speak to our team about the right model, finish and specifications for your space.'} ${p.price!=null?'Please confirm the current price before purchase.':''}</p><div class="detail-facts"><div>${icon('MapPin')}<span>Visit us at Gujri Chowk, Balaghat</span></div><div>${icon('Clock')}<span>Open every day, 10 AM to 9 PM</span></div><div>${icon('MessageCircle')}<span>Personal guidance, from selection to enquiry</span></div></div></div></article><h2 class="related-heading">More in ${esc(c.name.toLowerCase())}</h2><div class="product-grid">${products.filter(x=>x.category===p.category&&x.id!==p.id).slice(0,4).map(card).join('')}</div>`;
     const photo=$('.display-zoom');if(photo){photo.tabIndex=0;photo.setAttribute('role','button');photo.setAttribute('aria-label','Enlarge product image');const open=()=>{const d=$('#display-dialog');d.innerHTML=`<div class="dialog-header"><h2>${esc(p.name)}</h2><button class="icon-button close-dialog" aria-label="Close image">${icon('X')}</button></div><img src="${esc(photo.src)}" alt="${esc(p.name)}">`;d.showModal();$('.close-dialog',d).onclick=()=>d.close();};photo.onclick=open;photo.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open();}};}
     if(p.origin==='catalogue')$('.availability').textContent=p.outOfStock?'Currently out of stock. Ask about the next availability.':'In stock. Contact us to confirm your preferred model and delivery.';
     const images=[...new Set([p.image,...(p.images||[])].filter(Boolean))];

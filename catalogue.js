@@ -3,16 +3,28 @@
   // Reads the live catalogue from Supabase. Each page fetches only what it shows;
   // the full product list is loaded on demand (catalogue page, or the first search).
   const data=window.EE_DATA,config=data.catalogue,page=document.body.dataset.page;
+  // Category -> subcategory (data.js lists them per category, e.g. Fans -> Ceiling, Wall...).
+  // A row's own Subcategory wins; with none, the name's keywords decide (most specific
+  // subcategory first, the broad first-listed one last). No match: shown under the category only.
+  const subcategoryOf=(categoryId,raw,name)=>{
+    const subs=data.categories.find(c=>c.id===categoryId)?.subcategories;if(!subs)return null;
+    const key=String(raw??'').trim().toLowerCase().replace(/\s+/g,' ');
+    const hit=key&&subs.find(s=>[s.id,s.name.toLowerCase(),s.name.toLowerCase().replace(/s$/,'')].includes(key));if(hit)return hit.id;
+    const text=String(name??'').toLowerCase();
+    return [...subs].reverse().find(s=>(s.keywords||[]).some(k=>text.includes(k)))?.id||null;
+  };
+  data.subcategoryOf=subcategoryOf;
   const references=data.products.filter(p=>p.origin!=='catalogue');
+  references.forEach(p=>{p.subcategory=subcategoryOf(p.category,p.subcategory,p.name);});
   const aliases={'fans':'fans','lights and leds':'lighting','lighting':'lighting','switches':'switches','appliances':'appliances','acs and freezers':'ac','acs':'ac','air conditioning':'ac','geysers':'geysers','water heaters':'geysers','outdoor lighting':'outdoor','wires and cables':'wires','wires':'wires','circuit protection':'protection'};
-  const LIST_COLUMNS='id,Name,Brand,Category,Price,in_stock,Photo_url';
+  const LIST_COLUMNS='id,Name,Brand,Category,Subcategory,Price,in_stock,Photo_url';
   const FEATURED=['4','157','140','crysta'];
   // Every raw Category spelling that maps to this site category, as a PostgREST or=() list.
   const sameCategory=id=>Object.keys(aliases).filter(k=>aliases[k]===id).map(k=>`Category.ilike.${encodeURIComponent(`"${k}"`)}`).join(',');
   const numericId=id=>/^\d+$/.test(String(id??''));
   const price=value=>{const s=String(value??'').replace(/^(?:rs\.?|inr|₹)\s*/i,'').replace(/,/g,'').trim();return /^\d+(?:\.\d+)?$/.test(s)?Number(s):null;};
   const image=value=>{try{const u=new URL(value);return ['https:','http:'].includes(u.protocol)?u.href:null;}catch{return null;}};
-  const normalize=row=>({id:String(row.id),name:row.Name||'Product',brand:row.Brand||'',category:aliases[String(row.Category||'').trim().toLowerCase()]||'appliances',price:price(row.Price),outOfStock:row.in_stock!==true,image:image(row.Photo_url),note:row.Spec||'',origin:'catalogue'});
+  const normalize=row=>{const category=aliases[String(row.Category||'').trim().toLowerCase()]||'appliances';return {id:String(row.id),name:row.Name||'Product',brand:row.Brand||'',category,subcategory:subcategoryOf(category,row.Subcategory,row.Name),price:price(row.Price),outOfStock:row.in_stock!==true,image:image(row.Photo_url),note:row.Spec||'',origin:'catalogue'};};
 
   // Pre-rendered pages (products/<id>.html) bake the ID in; the legacy URL passes ?id=.
   data.productId=window.PREFILLED_ID!=null?String(window.PREFILLED_ID):new URLSearchParams(location.search).get('id');
