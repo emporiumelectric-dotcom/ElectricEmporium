@@ -143,4 +143,4 @@ body.closeup-open{overflow:hidden}
   .catalogue-intro h1{font-size:40px}
   .collection-rule{margin:14px 0}
   #catalogue-description{font-size:14px}
-}.combo-note{margin:8px 0 0;font-size:13px;color:#6b6f72;text-align:center}
+}.detail-photo{position:relative}.combo-note{position:absolute;left:0;right:0;bottom:14px;margin:0;font-size:13px;color:#6b6f72;text-align:center}
