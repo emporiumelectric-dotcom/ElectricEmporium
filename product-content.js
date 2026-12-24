@@ -78,8 +78,28 @@
     [/input|\bv ac\b|230 ?v|220|cap\b|b22|e27|driver/i,'plug'],[/mount|recess|surface|wall|ceiling|indoor|outdoor|garden|residential|commercial/i,'home'],[/model|cat\. ?no|range/i,'tag'],
     [/power|\bw\b/i,'bolt'],[/length|diameter|cut-out|size|weight/i,'ruler'],[/colour|warm|cool|neutral|daylight/i,'sun']];
   const iconFor=item=>{const text=(item.label+' '+item.text);for(const [re,name] of ICON_RULES)if(re.test(item.label)&&item.label)return name;for(const [re,name] of ICON_RULES)if(re.test(text))return name;return 'star';};
-  const GLANCE=[{name:'Power',labels:['Power'],icon:'bolt'},{name:'Light output',labels:['Light output','Efficacy'],icon:'bulb'},{name:'Light colour',labels:['Colour'],icon:'sun'},
-    {name:'Life',labels:['Life'],icon:'clock'},{name:'Surge protection',labels:['Surge protection'],icon:'guard'},{name:'Length',labels:['Length'],icon:'ruler'},{name:'Beam angle',labels:['Beam angle'],icon:'beam'}];
+  // Selling points for the top tiles, most important to a buyer first. Each rule: test, then tile title + caption.
+  const cap=t=>t.replace(/^./,c=>c.toUpperCase());
+  const SELLING=[
+    {test:x=>/3-colour|3-in-1|colour change|switchable|warm, neutral and cool/i.test(x.text)&&(!x.label||/colour/i.test(x.label)),icon:'palette',
+     tile:x=>/switch/i.test(x.text)&&!/switchable/i.test(x.text)?['3-in-1 colour change','Warm, neutral and cool white from your wall switch']:/switchable/i.test(x.text)?['3 light colours',x.text.replace(/switchable\s*/i,'').replace(/\//g,', ')]:['3 light colours','Warm, neutral and cool white']},
+    {test:x=>/remote|app\b|bluetooth|voice/i.test(x.text),icon:'phone',tile:x=>['Remote & app control',cap(x.text.replace(/^bluetooth;\s*/i,'').replace(' + ',' and '))]},
+    {test:x=>/tunable|dimmable/i.test(x.text),icon:'sliders',tile:()=>['Dimmable','Set the brightness you want']},
+    {test:x=>/\d+%\s*energy saving/i.test(x.text),icon:'leaf',tile:x=>{const m=x.text.match(/(up to\s*)?(\d+%)\s*energy saving\s*(.*)/i);return [`${m[2]} energy saving`,cap(m[3]||'Low running cost')];}},
+    {test:x=>/IP6[5-8]|waterproof|water resistant/i.test(x.text),icon:'drop',tile:x=>{const ip=(x.text.match(/IP6\d/i)||[''])[0].toUpperCase();return [ip?`${ip} waterproof`:'Waterproof',/outdoor|indoor/i.test(x.text)?'Indoor and outdoor use':'Safe in rain and moisture'];}},
+    {test:x=>x.label==='Surge protection'||x.label==='High-voltage protection'||/^High-voltage protection/i.test(x.text),icon:'guard',
+     tile:x=>x.label==='Surge protection'?[`${x.text} surge protection`,'Protects against voltage spikes']:['High-voltage protection',cap(x.text.replace(/^High-voltage protection\s*/i,''))]},
+    {test:x=>x.label==='Light output',icon:'bulb',tile:x=>[x.text,'Light output']},
+    {test:x=>x.label==='CRI'&&/9\d/.test(x.text),icon:'eye',tile:x=>[`CRI ${x.text}`,'Natural, true colours']},
+    {test:x=>x.label==='Life',icon:'clock',tile:x=>[x.text.replace(/\s*hours?$/i,' h'),'Rated life']},
+    {test:x=>x.label==='Efficacy',icon:'gauge',tile:x=>[x.text,'Efficiency']},
+    {test:x=>/mercury|uv\/ir/i.test(x.text),icon:'leaf',tile:()=>['Eco-friendly','No mercury, no UV or IR']},
+    {test:x=>x.label==='Power',icon:'bolt',tile:x=>[x.text,'Power']}];
+  function sellingPoints(items,max){
+    const picked=[];
+    for(const rule of SELLING){if(picked.length>=max)break;const x=items.find(i=>!picked.some(p=>p.item===i)&&rule.test(i));if(x)picked.push({item:x,icon:rule.icon,tile:rule.tile(x)});}
+    return picked;
+  }
   const usesHighlights=category=>GUARANTEE_CATEGORIES.includes(String(category||''));
   function render(value,doc,options){
     const opts=options||{},root=doc.createElement('div');root.className='product-details';
@@ -92,11 +112,10 @@
       // Guarantee band
       const band=doc.createElement('div');band.className='pc-guarantee';band.append(icon('shield','pc-guarantee-icon'));
       const words=doc.createElement('div');words.append(el('strong',GUARANTEE.replace(/^./,c=>c.toUpperCase())),el('span','Backed by Electric Emporium, Balaghat'));band.append(words);node.append(band);
-      // At a glance: up to four short headline figures
-      const glance=[],rest=[];
-      for(const item of items){const key=GLANCE.find(g=>g.labels.includes(item.label));if(key&&item.text.length<=24&&glance.length<4&&!glance.some(g=>g.key===key))glance.push({key,item});else rest.push(item);}
-      if(glance.length>=2){const row=doc.createElement('div');row.className='pc-glance';for(const {key,item} of glance){const tile=doc.createElement('div');tile.append(icon(key.icon,'pc-tile-icon'),el('strong',item.text),el('span',item.label==='Colour'?'Light colour':item.label));row.append(tile);}node.append(row);}
-      else rest.unshift(...glance.map(g=>g.item));
+      // Top tiles: this light's main selling points, equal size
+      const tiles=sellingPoints(items,4),used=new Set(tiles.map(t=>t.item)),rest=items.filter(x=>!used.has(x));
+      if(tiles.length>=2){const row=doc.createElement('div');row.className='pc-glance';row.style.setProperty('--n',tiles.length);for(const t of tiles){const tile=doc.createElement('div');tile.append(icon(t.icon,'pc-tile-icon'),el('strong',t.tile[0]),el('span',t.tile[1]));row.append(tile);}node.append(row);}
+      else rest.unshift(...tiles.map(t=>t.item));
       // Features (phrases) as ticked points, labelled details as a clean spec list
       // Long labelled values and protection claims read better as feature points.
       const asPoint=x=>!x.label||x.label==='High-voltage protection'||x.text.length>30;
@@ -111,5 +130,5 @@
     if(data.specs.length){const node=section('Technical specifications'),dl=doc.createElement('dl');dl.className='product-spec-grid';for(const [key,value] of data.specs){const row=doc.createElement('div');row.append(el('dt',key),el('dd',value));dl.append(row);}node.append(dl);}
     return root;
   }
-  return {parse,render,highlights,usesHighlights,iconFor,GUARANTEE};
+  return {parse,render,highlights,usesHighlights,iconFor,sellingPoints,GUARANTEE};
 });
