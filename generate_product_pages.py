@@ -115,6 +115,19 @@ def http_url(value):
     return value if isinstance(value, str) and re.match(r"https?://", value) else None
 
 
+GUARANTEE = "2-year replacement guarantee"
+GUARANTEE_CATEGORIES = {"lighting"}
+WARRANTY = re.compile(r"^(?:warranty\b|\d+[- ](?:year|month)s? warranty$)", re.I)
+
+
+def highlight_items(spec):
+    """Feature bullets: pipe items or lines, without section headings or brand warranty lines."""
+    text = str(spec or "").strip()
+    parts = text.split("|") if " | " in text and "\n" not in text else text.splitlines()
+    items = [x.strip().lstrip("• ").strip() for x in parts]
+    return [x for x in items if x and not WARRANTY.match(x) and not re.fullmatch(r"(Description|Features|Technical specifications)", x, re.I)]
+
+
 def summary(spec):
     """First descriptive line of the Spec field (structured or legacy plain text)."""
     for line in str(spec or "").splitlines():
@@ -151,6 +164,8 @@ def build(template, product, image_url):
 
     title = f"{full_name} | Electric Emporium Balaghat"
     lead = summary(product.get("Spec")).rstrip(" .")
+    if category_id in GUARANTEE_CATEGORIES and " | " in lead:
+        lead = ", ".join(highlight_items(lead)[:4])
     description = clip(" ".join(filter(None, [
         f"{full_name}{' – ' + lead if lead else ''}.",
         f"₹{price:,.0f}." if price else "",
@@ -198,7 +213,12 @@ def build(template, product, image_url):
 
     enquiry = WHATSAPP + requests.utils.quote(f"Hello Electric Emporium, I am interested in {brand} {name}. Please share the current price and availability.", safe="")
     paragraphs = "".join(f"<p>{esc(line)}</p>" for line in str(product.get("Spec") or "").splitlines()[:12] if line.strip())
-    main = f"""<main id="main" class="section product-main" data-prerendered><nav class="breadcrumbs" aria-label="Breadcrumb"><a href="index.html">Home</a><span>/</span><a href="products.html">Products</a><span>/</span><a href="products.html?category={category_id}">{esc(category_name)}</a>{f'<span>/</span><a href="products.html?category={category_id}&amp;type={sub["id"]}">{esc(sub["name"])}</a>' if sub else ''}</nav><article class="product-detail"><div class="detail-photo">{f'<img src="{esc(image)}" alt="{esc(full_name)}">' if image else '<span class="missing-image">Product image coming soon</span>'}</div><div class="detail-info"><p class="eyebrow">{esc(brand.upper())}</p><h1>{esc(name)}</h1><p class="detail-price">{f'₹{price:,.0f}' if price else 'Price on enquiry'}</p><p class="availability">{'In stock. Contact us to confirm your preferred model and delivery.' if in_stock else 'Currently out of stock. Ask about the next availability.'}</p><a class="button primary" href="{esc(enquiry)}" target="_blank" rel="noopener">Enquire on WhatsApp</a><a class="button secondary" href="tel:+919425831035">Call the store</a></div></article>{f'<div class="product-details"><section><h2>Description</h2>{paragraphs}</section></div>' if paragraphs else ''}</main>"""
+    details = f'<div class="product-details"><section><h2>Description</h2>{paragraphs}</section></div>' if paragraphs else ''
+    if category_id in GUARANTEE_CATEGORIES:  # same look as product-content.js: guarantee + feature bullets
+        bullets = "".join(f"<li>{esc(item)}</li>" for item in highlight_items(product.get("Spec")))
+        ul = f'<ul class="product-highlights">{bullets}</ul>' if bullets else ""
+        details = f'<div class="product-details"><section><h2>Key features</h2><p class="product-guarantee">{GUARANTEE}</p>{ul}</section></div>'
+    main = f"""<main id="main" class="section product-main" data-prerendered><nav class="breadcrumbs" aria-label="Breadcrumb"><a href="index.html">Home</a><span>/</span><a href="products.html">Products</a><span>/</span><a href="products.html?category={category_id}">{esc(category_name)}</a>{f'<span>/</span><a href="products.html?category={category_id}&amp;type={sub["id"]}">{esc(sub["name"])}</a>' if sub else ''}</nav><article class="product-detail"><div class="detail-photo">{f'<img src="{esc(image)}" alt="{esc(full_name)}">' if image else '<span class="missing-image">Product image coming soon</span>'}</div><div class="detail-info"><p class="eyebrow">{esc(brand.upper())}</p><h1>{esc(name)}</h1><p class="detail-price">{f'₹{price:,.0f}' if price else 'Price on enquiry'}</p><p class="availability">{'In stock. Contact us to confirm your preferred model and delivery.' if in_stock else 'Currently out of stock. Ask about the next availability.'}</p><a class="button primary" href="{esc(enquiry)}" target="_blank" rel="noopener">Enquire on WhatsApp</a><a class="button secondary" href="tel:+919425831035">Call the store</a></div></article>{details}</main>"""
 
     page = template
     page = page.replace('<meta charset="utf-8">', '<meta charset="utf-8"><base href="/">', 1)

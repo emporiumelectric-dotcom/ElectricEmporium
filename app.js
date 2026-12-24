@@ -170,7 +170,7 @@
       let note=$('.combo-note');if(!note){note=document.createElement('p');note.className='combo-note';photo.after(note);}
       note.textContent=src.includes('.edited.')?'Photo edited to show this colour pairing.':src.endsWith('/combo-'+keys[0]+'.webp')&&keys.length>1?'Shown with its matching switch.':'';note.hidden=!note.textContent;
     }
-    if(p.note&&window.ProductContent)$('.related-heading').before(ProductContent.render(p.note,document));
+    if(window.ProductContent&&(p.note||ProductContent.usesHighlights(p.category)))$('.related-heading').before(ProductContent.render(p.note,document,{category:p.category}));
     const canonical=$('link[rel=canonical]');if(canonical)canonical.href='https://electricemporium.in/'+productUrl(p.id);
     if(p.origin==='catalogue'){
       const schema=document.createElement('script');schema.type='application/ld+json';schema.textContent=JSON.stringify({'@context':'https://schema.org','@type':'Product',name:p.name,description:p.note||p.name,image:images,brand:{'@type':'Brand',name:p.brand},...(p.price==null?{}:{offers:{'@type':'Offer',priceCurrency:'INR',price:p.price,availability:'https://schema.org/'+(p.outOfStock?'OutOfStock':'InStock'),url:canonical?.href}})});document.head.append(schema);
