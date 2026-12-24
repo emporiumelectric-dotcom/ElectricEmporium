@@ -83,7 +83,7 @@
   const SELLING=[
     {test:x=>/3-colour|3-in-1|colour change|switchable|warm, neutral and cool/i.test(x.text)&&(!x.label||/colour/i.test(x.label)),icon:'palette',
      tile:x=>/switch/i.test(x.text)&&!/switchable/i.test(x.text)?['3-in-1 colour change','Warm, neutral and cool white from your wall switch']:/switchable/i.test(x.text)?['3 light colours',x.text.replace(/switchable\s*/i,'').replace(/\//g,', ')]:['3 light colours','Warm, neutral and cool white']},
-    {test:x=>/remote|app\b|bluetooth|voice/i.test(x.text),icon:'phone',tile:x=>['Remote & app control',cap(x.text.replace(/^bluetooth;\s*/i,'').replace(' + ',' and '))]},
+    {test:x=>/remote|app\b|bluetooth|voice/i.test(x.text)&&!/option/i.test(x.text),icon:'phone',tile:x=>['Remote & app control',cap(x.text.replace(/^bluetooth;\s*/i,'').replace(' + ',' and '))]},
     {test:x=>/tunable|dimmable/i.test(x.text),icon:'sliders',tile:()=>['Dimmable','Set the brightness you want']},
     {test:x=>/\d+%\s*energy saving/i.test(x.text),icon:'leaf',tile:x=>{const m=x.text.match(/(up to\s*)?(\d+%)\s*energy saving\s*(.*)/i);return [`${m[2]} energy saving`,cap(m[3]||'Low running cost')];}},
     {test:x=>/IP6[5-8]|waterproof|water resistant/i.test(x.text),icon:'drop',tile:x=>{const ip=(x.text.match(/IP6\d/i)||[''])[0].toUpperCase();return [ip?`${ip} waterproof`:'Waterproof',/outdoor|indoor/i.test(x.text)?'Indoor and outdoor use':'Safe in rain and moisture'];}},
