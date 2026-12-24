@@ -37,6 +37,10 @@
   $('#global-search').addEventListener('input',runSearch);
   if(page==='home'){if($('.journey'))setupShowroom();setupBrands();}
   if(page==='about')setupStory();
+  // Catalogue header photo: set before the catalogue loads so it shows straight away.
+  const catalogueAliases={'acs':'ac','acs and freezers':'ac','lights':'lighting','lights and leds':'lighting','wires and cables':'wires','water heaters':'geysers'};
+  const catalogueCategory=()=>{const raw=(new URLSearchParams(location.search).get('category')||'').toLowerCase().replace(/\+/g,' ');return categories.find(x=>x.id===(catalogueAliases[raw]||raw));};
+  if(page==='catalogue'&&$('#catalogue-photo')){const c=catalogueCategory(),wide=['fans','switches','ac','geysers'];const img=$('#catalogue-photo');img.src=!c?'media/showroom.webp':wide.includes(c.id)?`media/category-${c.id}-landscape.webp`:c.photo;img.alt=c?`${c.name} display`:'Electric Emporium showroom';img.hidden=false;}
   if(window.EE_CATALOGUE_READY)await window.EE_CATALOGUE_READY;
   if(window.EE_DATA.catalogueState==='unavailable'&&(page==='catalogue'||page==='product')){
     const notice=document.createElement('div');notice.className='catalogue-notice';notice.setAttribute('role','status');notice.innerHTML=`<span>Product availability is temporarily unavailable.</span><button class="text-button">Try again</button><a href="${wa('Hello Electric Emporium, please help me with current product prices and availability.')}" target="_blank" rel="noopener">Enquire on WhatsApp</a>`;$('#main').prepend(notice);$('button',notice).onclick=()=>location.reload();
@@ -80,9 +84,7 @@
 
   function setupCatalogue(){
     const params=new URLSearchParams(location.search);
-    const aliases={'acs':'ac','acs and freezers':'ac','lights':'lighting','lights and leds':'lighting','wires and cables':'wires','water heaters':'geysers'};
-    const raw=(params.get('category')||'').toLowerCase().replace(/\+/g,' ');
-    const c=categories.find(x=>x.id===(aliases[raw]||raw));
+    const c=catalogueCategory();
     const inCategory=c?products.filter(p=>p.category===c.id):products;
     // Subcategory chips (e.g. Fans -> Ceiling, Wall...): only those with products show.
     const subs=(c?.subcategories||[]).map(s=>({...s,count:inCategory.filter(p=>p.subcategory===s.id).length})).filter(s=>s.count);
@@ -96,6 +98,10 @@
     document.title=c?`${heading} in Balaghat | Electric Emporium`:'Products | Electric Emporium';
     if(c){const url=`https://electricemporium.in/${categoryUrl(c.id,sub?.id)}`,description=sub?`${sub.name} at Electric Emporium, Balaghat. Browse the range and enquire on WhatsApp.`:`${c.summary}. Browse ${c.name.toLowerCase()} at Electric Emporium, Balaghat, and enquire on WhatsApp.`;setMeta('link[rel=canonical]','href',url);setMeta('meta[property="og:url"]','content',url);setMeta('meta[name=description]','content',description);setMeta('meta[property="og:description"]','content',description);setMeta('meta[property="og:title"]','content',document.title);}
     if(c){$('#view-display').hidden=false;$('#view-display').onclick=()=>display(c);}
+    // One quiet line under the title: product count, types, and the brands in this view (most products first).
+    if($('#catalogue-meta')){const tally={};categoryProducts.forEach(p=>{const b=String(p.brand||'').trim(),k=b.toLowerCase();if(b)(tally[k]=tally[k]||{name:b,n:0}).n++;});
+      const brandNames=Object.values(tally).sort((x,y)=>y.n-x.n).map(b=>b.name),types=sub?0:c?subs.length:categories.filter(x=>products.some(p=>p.category===x.id)).length;
+      $('#catalogue-meta').innerHTML=categoryProducts.length?`<b>${categoryProducts.length}</b> ${categoryProducts.length===1?'product':'products'}${types>1?` &nbsp;·&nbsp; <b>${types}</b> ${c?'types':'departments'}`:''}${brandNames.length?`<br>${esc(brandNames.slice(0,6).join(', '))}${brandNames.length>6?` and ${brandNames.length-6} more`:''}`:''}`:'';}
     $('#category-tabs').innerHTML=`<a href="products.html" ${!c?'aria-current="page"':''}>All products</a>`+categories.map(x=>`<a href="${categoryUrl(x.id)}" ${x.id===c?.id?'aria-current="page"':''}>${esc(x.name)}</a>`).join('');
     const current=$('[aria-current=page]',$('#category-tabs'));if(current)$('#category-tabs').scrollLeft=Math.max(0,current.offsetLeft-30);
     $('#subcategory-tabs')?.remove();
