@@ -54,7 +54,30 @@
     guard:'<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>',
     drop:'<path d="M12 2.7 6.3 8.3a8 8 0 1 0 11.4 0z"/>',
     beam:'<path d="M12 3v4M5 21l7-14 7 14"/>',
-    ruler:'<path d="M21.3 8.7 8.7 21.3a1 1 0 0 1-1.4 0l-4.6-4.6a1 1 0 0 1 0-1.4L15.3 2.7a1 1 0 0 1 1.4 0l4.6 4.6a1 1 0 0 1 0 1.4z"/><path d="m7.5 10.5 2 2M10.5 7.5l2 2M13.5 4.5l2 2M4.5 13.5l2 2"/>'};
+    ruler:'<path d="M21.3 8.7 8.7 21.3a1 1 0 0 1-1.4 0l-4.6-4.6a1 1 0 0 1 0-1.4L15.3 2.7a1 1 0 0 1 1.4 0l4.6 4.6a1 1 0 0 1 0 1.4z"/><path d="m7.5 10.5 2 2M10.5 7.5l2 2M13.5 4.5l2 2M4.5 13.5l2 2"/>',
+    leaf:'<path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.5 19 2c1 2 2 4.2 2 8 0 5.5-4.8 10-10 10z"/><path d="M2 21c0-3 1.9-5.4 5.1-6"/>',
+    layers:'<path d="m12 2 9 5-9 5-9-5 9-5z"/><path d="m3 12 9 5 9-5"/><path d="m3 17 9 5 9-5"/>',
+    phone:'<rect x="6" y="2" width="12" height="20" rx="2"/><path d="M11 18h2"/>',
+    sliders:'<path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/>',
+    chip:'<rect x="5" y="5" width="14" height="14" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M9 1v4M15 1v4M9 19v4M15 19v4M1 9h4M1 15h4M19 9h4M19 15h4"/>',
+    eye:'<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+    gauge:'<path d="M12 14l4-4"/><path d="M3.3 19a10 10 0 1 1 17.4 0"/>',
+    circle:'<circle cx="12" cy="12" r="9"/>',
+    square:'<rect x="4" y="4" width="16" height="16" rx="1"/>',
+    palette:'<circle cx="13.5" cy="6.5" r="1"/><circle cx="17.5" cy="10.5" r="1"/><circle cx="8.5" cy="7.5" r="1"/><circle cx="6.5" cy="12.5" r="1"/><path d="M12 2a10 10 0 0 0 0 20c1 0 1.7-.8 1.7-1.7 0-.4-.2-.8-.4-1.1-.3-.3-.4-.7-.4-1.1 0-.9.8-1.7 1.7-1.7H16a6 6 0 0 0 6-6c0-4.4-4.5-8.4-10-8.4z"/>',
+    battery:'<rect x="2" y="7" width="16" height="10" rx="2"/><path d="M22 11v2M6 11v2M10 11v2"/>',
+    tag:'<path d="M12.6 2.6A2 2 0 0 0 11.2 2H4a2 2 0 0 0-2 2v7.2a2 2 0 0 0 .6 1.4l8.7 8.7a2.4 2.4 0 0 0 3.4 0l6.6-6.6a2.4 2.4 0 0 0 0-3.4z"/><circle cx="7.5" cy="7.5" r="1"/>',
+    plug:'<path d="M12 22v-5M9 8V2M15 8V2M18 8v5a6 6 0 0 1-12 0V8z"/>',
+    home:'<path d="M3 10.5 12 3l9 7.5V21H3z"/><path d="M9 21v-6h6v6"/>',
+    star:'<path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.8-6.2-3.3L5.8 21l1.2-6.8-5-4.9 6.9-1z"/>'};
+  // Best-fitting icon for a feature or detail, by its label and words.
+  const ICON_RULES=[[/surge|high-voltage|protection up to/i,'guard'],[/\bip\d\d|waterproof|weather|water resistant|anti-fog/i,'drop'],[/colour change|cct|3-in-1|tunable|switchable|colour options/i,'palette'],
+    [/remote|app\b|bluetooth|voice/i,'phone'],[/dimmable/i,'sliders'],[/saving|mercury|uv\/ir|eco/i,'leaf'],[/life|hours/i,'clock'],[/beam|spot|swivel|track/i,'beam'],[/led chip|bridgelux|epistar|osram|\bsmd\b|\bcob\b/i,'chip'],
+    [/\bcri\b/i,'eye'],[/power factor|efficacy|lm\/w/i,'gauge'],[/lumen|light output/i,'bulb'],[/material|polycarbonate|aluminium|die.?cast|abs|copper|housing|diffuser|lens/i,'layers'],
+    [/round|oval/i,'circle'],[/square|module/i,'square'],[/body|reflector|finish|white|black|grey|gold/i,'circle'],[/battery|backup|rechargeable|charg/i,'battery'],
+    [/input|\bv ac\b|230 ?v|220|cap\b|b22|e27|driver/i,'plug'],[/mount|recess|surface|wall|ceiling|indoor|outdoor|garden|residential|commercial/i,'home'],[/model|cat\. ?no|range/i,'tag'],
+    [/power|\bw\b/i,'bolt'],[/length|diameter|cut-out|size|weight/i,'ruler'],[/colour|warm|cool|neutral|daylight/i,'sun']];
+  const iconFor=item=>{const text=(item.label+' '+item.text);for(const [re,name] of ICON_RULES)if(re.test(item.label)&&item.label)return name;for(const [re,name] of ICON_RULES)if(re.test(text))return name;return 'star';};
   const GLANCE=[{name:'Power',labels:['Power'],icon:'bolt'},{name:'Light output',labels:['Light output','Efficacy'],icon:'bulb'},{name:'Light colour',labels:['Colour'],icon:'sun'},
     {name:'Life',labels:['Life'],icon:'clock'},{name:'Surge protection',labels:['Surge protection'],icon:'guard'},{name:'Length',labels:['Length'],icon:'ruler'},{name:'Beam angle',labels:['Beam angle'],icon:'beam'}];
   const usesHighlights=category=>GUARANTEE_CATEGORIES.includes(String(category||''));
@@ -78,8 +101,8 @@
       // Long labelled values and protection claims read better as feature points.
       const asPoint=x=>!x.label||x.label==='High-voltage protection'||x.text.length>30;
       const phrases=rest.filter(asPoint).map(x=>!x.label?x:{label:'',text:['Colour','Material'].includes(x.label)?x.text.replace(/^./,c=>c.toUpperCase()):x.label+' '+x.text}),specs=rest.filter(x=>!asPoint(x));
-      if(phrases.length){const list=doc.createElement('ul');list.className='pc-points';for(const f of phrases){const li=doc.createElement('li');li.append(icon('check','pc-tick'),el('span',f.text));list.append(li);}node.append(list);}
-      if(specs.length){const dl=doc.createElement('dl');dl.className='pc-specs';for(const x of specs){const row=doc.createElement('div');row.append(el('dt',x.label),el('dd',x.text));dl.append(row);}node.append(dl);}
+      if(phrases.length){const list=doc.createElement('ul');list.className='pc-points';for(const f of phrases){const li=doc.createElement('li');li.append(icon(iconFor(f),'pc-tick'),el('span',f.text));list.append(li);}node.append(list);}
+      if(specs.length){const dl=doc.createElement('dl');dl.className='pc-specs';for(const x of specs){const row=doc.createElement('div'),dt=doc.createElement('dt');dt.append(icon(iconFor(x),'pc-spec-icon'),doc.createTextNode(x.label));row.append(dt,el('dd',x.text));dl.append(row);}node.append(dl);}
       return root;
     }
     const data=parse(value);
@@ -88,5 +111,5 @@
     if(data.specs.length){const node=section('Technical specifications'),dl=doc.createElement('dl');dl.className='product-spec-grid';for(const [key,value] of data.specs){const row=doc.createElement('div');row.append(el('dt',key),el('dd',value));dl.append(row);}node.append(dl);}
     return root;
   }
-  return {parse,render,highlights,usesHighlights,GUARANTEE};
+  return {parse,render,highlights,usesHighlights,iconFor,GUARANTEE};
 });
