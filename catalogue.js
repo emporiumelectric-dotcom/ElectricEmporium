@@ -69,7 +69,7 @@
       const p=normalize(found[0]),related=[];
       const [images,variants,siblings]=await Promise.allSettled([
         rows('product_images',`product_id=eq.${id}&order=sort_order.asc`,'image_url'),
-        rows('product_variants',`product_id=eq.${id}`,'*'),
+        rows('product_variants',`product_id=eq.${id}&order=id.asc`,'*'),
         rows('products',`or=(${sameCategory(p.category)})&id=neq.${id}&order=id.asc&limit=4`,LIST_COLUMNS)
       ]);
       p.images=images.status==='fulfilled'?images.value.map(i=>image(i.image_url)).filter(Boolean):[];

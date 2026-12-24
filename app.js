@@ -135,14 +135,18 @@
     const photo=$('.display-zoom');if(photo){photo.tabIndex=0;photo.setAttribute('role','button');photo.setAttribute('aria-label','Enlarge product image');const open=()=>{const d=$('#display-dialog');d.innerHTML=`<div class="dialog-header"><h2>${esc(p.name)}</h2><button class="icon-button close-dialog" aria-label="Close image">${icon('X')}</button></div><img src="${esc(photo.src)}" alt="${esc(p.name)}">`;d.showModal();$('.close-dialog',d).onclick=()=>d.close();};photo.onclick=open;photo.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open();}};}
     if(p.origin==='catalogue')$('.availability').textContent=p.outOfStock?'Currently out of stock. Ask about the next availability.':'In stock. Contact us to confirm your preferred model and delivery.';
     const images=[...new Set([p.image,...(p.images||[])].filter(Boolean))];
-    if(photo&&images.length>1){
+    // Colour-option ranges (e.g. switch plates): photos named combo-<plate>--<switch> follow the chosen colours and stay out of the thumbnail strip.
+    const slugOf=v=>String(v||'').toLowerCase().trim().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+    const combos=images.filter(src=>/\/combo-[^/]*$/.test(src)),plain=images.filter(src=>!combos.includes(src));
+    if(photo&&plain.length>1){
       const gallery=document.createElement('div');gallery.className='detail-gallery';$('.detail-photo').replaceWith(gallery);gallery.append(photo.parentElement);
       const thumbs=document.createElement('div');thumbs.className='product-thumbnails';thumbs.setAttribute('aria-label','Product photographs');
-      thumbs.innerHTML=images.map((src,i)=>`<button type="button" aria-label="View product photo ${i+1}" aria-pressed="${i===0}"><img src="${esc(src)}" alt="" loading="lazy"></button>`).join('');gallery.append(thumbs);
-      $$('button',thumbs).forEach((b,i)=>b.onclick=()=>{photo.src=images[i];$$('button',thumbs).forEach(t=>t.setAttribute('aria-pressed',String(t===b)));});
+      thumbs.innerHTML=plain.map((src,i)=>`<button type="button" aria-label="View product photo ${i+1}" aria-pressed="${i===0}"><img src="${esc(src)}" alt="" loading="lazy"></button>`).join('');gallery.append(thumbs);
+      $$('button',thumbs).forEach((b,i)=>b.onclick=()=>{photo.src=plain[i];$$('button',thumbs).forEach(t=>t.setAttribute('aria-pressed',String(t===b)));});
     }
+    const selections=new Map(),groups=new Map();
     if(p.variants?.length){
-      const selections=new Map(),groups=new Map();p.variants.forEach(v=>{const type=v.variant_type||'Option';if(!groups.has(type))groups.set(type,[]);groups.get(type).push(v);});
+      p.variants.forEach(v=>{const type=v.variant_type||'Option';if(!groups.has(type))groups.set(type,[]);groups.get(type).push(v);});
       const variants=document.createElement('div');variants.className='product-variants';$('.availability').after(variants);
       for(const [type,options] of groups){
         const field=document.createElement('fieldset'),legend=document.createElement('legend');legend.textContent=type;field.append(legend);
@@ -151,8 +155,20 @@
             $$('button',field).forEach(t=>t.setAttribute('aria-pressed',String(t===b)));selections.set(type,v.variant_value);
             const raw=String(v.price??'').replace(/^(?:rs\.?|inr|\u20b9)\s*/i,'').replace(/,/g,'').trim();if(/^\d+(?:\.\d+)?$/.test(raw))$('.detail-price').textContent=money(Number(raw));
             $('.detail-info .primary').href=wa(`Hello Electric Emporium, I am interested in ${p.brand} ${p.name}. Selected: ${[...selections].map(([k,value])=>k+': '+value).join(', ')}. Please share the current price and availability.`);
+            showCombo();
           };});variants.append(field);
       }
+      // Start on the first colour of each group so the photo, the selection and the enquiry agree.
+      if(combos.length)for(const field of $$('fieldset',variants)){const first=$$('button:not(:disabled)',field)[0];if(first&&![...$$('button',field)].some(b=>b.getAttribute('aria-pressed')==='true'))first.click();}
+    }
+    function showCombo(){
+      if(!photo||!combos.length)return;
+      const keys=[...groups.keys()].map(t=>slugOf(selections.get(t)));if(keys.some(k=>!k))return;
+      // Exact pairing first; a range photographed per plate only falls back to that plate's photo.
+      const src=combos.find(s=>s.endsWith('/combo-'+keys.join('--')+'.webp')||s.endsWith('/combo-'+keys.join('--')+'.edited.webp'))||combos.find(s=>s.endsWith('/combo-'+keys[0]+'.webp'));
+      if(!src)return;photo.src=src;photo.alt=`${p.brand} ${p.name}: ${[...selections.values()].join(', ')}`;
+      let note=$('.combo-note');if(!note){note=document.createElement('p');note.className='combo-note';photo.after(note);}
+      note.textContent=src.includes('.edited.')?'Photo edited to show this colour pairing.':src.endsWith('/combo-'+keys[0]+'.webp')&&keys.length>1?'Shown with its matching switch.':'';note.hidden=!note.textContent;
     }
     if(p.note&&window.ProductContent)$('.related-heading').before(ProductContent.render(p.note,document));
     const canonical=$('link[rel=canonical]');if(canonical)canonical.href='https://electricemporium.in/'+productUrl(p.id);
