@@ -216,8 +216,8 @@ def build(template, product, image_url):
     details = f'<div class="product-details"><section><h2>Description</h2>{paragraphs}</section></div>' if paragraphs else ''
     if category_id in GUARANTEE_CATEGORIES:  # same look as product-content.js: guarantee + feature bullets
         bullets = "".join(f"<li>{esc(item)}</li>" for item in highlight_items(product.get("Spec")))
-        ul = f'<ul class="product-highlights">{bullets}</ul>' if bullets else ""
-        details = f'<div class="product-details"><section><h2>Key features</h2><p class="product-guarantee">{GUARANTEE}</p>{ul}</section></div>'
+        ul = f'<ul class="pc-points">{bullets}</ul>' if bullets else ""
+        details = f'<div class="product-details"><section><h2>Key features</h2><div class="pc-guarantee"><div><strong>{GUARANTEE.capitalize()}</strong><span>Backed by Electric Emporium, Balaghat</span></div></div>{ul}</section></div>'
     main = f"""<main id="main" class="section product-main" data-prerendered><nav class="breadcrumbs" aria-label="Breadcrumb"><a href="index.html">Home</a><span>/</span><a href="products.html">Products</a><span>/</span><a href="products.html?category={category_id}">{esc(category_name)}</a>{f'<span>/</span><a href="products.html?category={category_id}&amp;type={sub["id"]}">{esc(sub["name"])}</a>' if sub else ''}</nav><article class="product-detail"><div class="detail-photo">{f'<img src="{esc(image)}" alt="{esc(full_name)}">' if image else '<span class="missing-image">Product image coming soon</span>'}</div><div class="detail-info"><p class="eyebrow">{esc(brand.upper())}</p><h1>{esc(name)}</h1><p class="detail-price">{f'₹{price:,.0f}' if price else 'Price on enquiry'}</p><p class="availability">{'In stock. Contact us to confirm your preferred model and delivery.' if in_stock else 'Currently out of stock. Ask about the next availability.'}</p><a class="button primary" href="{esc(enquiry)}" target="_blank" rel="noopener">Enquire on WhatsApp</a><a class="button secondary" href="tel:+919425831035">Call the store</a></div></article>{details}</main>"""
 
     page = template
